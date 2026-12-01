@@ -6,6 +6,9 @@ public class AbrirCofre : MonoBehaviour
     public float tiempoParaAbrir = 4f;
     public float radioZona = 4f;
 
+    [Header("Llaves necesarias")]
+    public RecogerLlave[] llavesNecesarias;
+
     [Header("Jugador")]
     public Transform jugador;
 
@@ -32,6 +35,21 @@ public class AbrirCofre : MonoBehaviour
             barraProgreso.fillAmount = 0f;
     }
 
+    bool TieneTodasLasLlaves()
+    {
+        if (llavesNecesarias == null ||
+            llavesNecesarias.Length == 0)
+            return false;
+
+        foreach (RecogerLlave llave in llavesNecesarias)
+        {
+            if (llave == null || !llave.recogida)
+                return false;
+        }
+
+        return true;
+    }
+
     void Update()
     {
         if (abierto || jugador == null)
@@ -48,7 +66,7 @@ public class AbrirCofre : MonoBehaviour
         );
 
         bool dentroZona = distancia <= radioZona;
-        bool puedeAbrir = dentroZona && RecogerLlave.tieneLlave;
+        bool puedeAbrir = dentroZona && TieneTodasLasLlaves();
 
         if (textoCofre != null)
             textoCofre.SetActive(puedeAbrir);

@@ -6,6 +6,7 @@ public class MovimientoJugador : MonoBehaviour
     public float velocidad = 5f;
     public Joystick joystick;
 
+    private float pesoTotal = 0f;
     private float multiplicadorPeso = 1f;
 
     private CharacterController controller;
@@ -46,6 +47,18 @@ public class MovimientoJugador : MonoBehaviour
 
     public void AplicarPeso(float peso)
     {
-        multiplicadorPeso = Mathf.Clamp(1f - peso, 0.2f, 1f);
+        pesoTotal += peso;
+        ActualizarPeso();
+    }
+
+    public void QuitarPeso(float peso)
+    {
+        pesoTotal = Mathf.Max(0f, pesoTotal - peso);
+        ActualizarPeso();
+    }
+
+    private void ActualizarPeso()
+    {
+        multiplicadorPeso = Mathf.Clamp(1f - pesoTotal, 0.2f, 1f);
     }
 }
