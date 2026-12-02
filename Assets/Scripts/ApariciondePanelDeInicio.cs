@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using System.Collections;
 
@@ -9,7 +10,23 @@ public class InicioNivel : MonoBehaviour
     public float duracion = 3f;
     public float tiempoTransicion = 0.3f;
 
-    IEnumerator Start()
+    [Header("Configuración")]
+    public bool inicioAutomatico = false;
+
+    void Start()
+    {
+        if (inicioAutomatico)
+        {
+            MostrarInicioNivel();
+        }
+    }
+
+    public void MostrarInicioNivel()
+    {
+        StartCoroutine(MostrarCartel());
+    }
+
+    IEnumerator MostrarCartel()
     {
         Time.timeScale = 0f;
 

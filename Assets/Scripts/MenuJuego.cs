@@ -10,6 +10,9 @@ public class MenuJuego : MonoBehaviour
     public GameObject panelGanaste;
     public GameObject panelInstrucciones;
 
+    [Header("Inicio del nivel")]
+    public InicioNivel inicioNivel;
+
     private static bool reiniciarDirectamente = false;
 
     void Awake()
@@ -23,8 +26,10 @@ public class MenuJuego : MonoBehaviour
 
     public void VolverAJugar()
     {
-        reiniciarDirectamente = true;
         Time.timeScale = 1f;
+
+        reiniciarDirectamente = true;
+        PortadaJuego.saltarPortada = true;
 
         SceneManager.LoadScene(
             SceneManager.GetActiveScene().buildIndex
@@ -34,6 +39,8 @@ public class MenuJuego : MonoBehaviour
     public void IrAlMenu()
     {
         reiniciarDirectamente = false;
+        PortadaJuego.saltarPortada = false;
+
         Time.timeScale = 1f;
 
         SceneManager.LoadScene(
@@ -52,9 +59,19 @@ public class MenuJuego : MonoBehaviour
         panelPerdiste.SetActive(false);
         panelGanaste.SetActive(false);
         panelInstrucciones.SetActive(false);
+
         panelHUD.SetActive(true);
 
         Time.timeScale = 1f;
+
+        if (inicioNivel != null)
+        {
+            inicioNivel.MostrarInicioNivel();
+        }
+        else
+        {
+            Debug.LogError("Falta asignar InicioNivel en MenuManager");
+        }
     }
 
     public void AbrirInstrucciones()
@@ -80,4 +97,3 @@ public class MenuJuego : MonoBehaviour
 #endif
     }
 }
-    

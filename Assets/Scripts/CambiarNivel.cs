@@ -3,7 +3,7 @@ using UnityEngine.SceneManagement;
 
 public class CambiarNivel : MonoBehaviour
 {
-    public string siguienteNivel = "Nivel2";
+    public string siguienteNivel = "Nivel_2";
 
     public void Continuar()
     {

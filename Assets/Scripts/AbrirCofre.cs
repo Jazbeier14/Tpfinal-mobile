@@ -19,20 +19,41 @@ public class AbrirCofre : MonoBehaviour
     public GameObject botonAbrir;
     public Image barraProgreso;
 
+    [Header("Seleccion de llaves")]
+    public Button[] botonesLlaves;
+    public Image[] barrasProgreso;
+
+    private int llaveCorrecta;
+    private int llaveSeleccionada = -1;
+    private bool[] llavesIncorrectas;
+
     private float progreso = 0f;
     private bool abierto = false;
     private bool presionando = false;
+    private bool puedeAbrir = false;
 
     void Start()
     {
+        llaveCorrecta = Random.Range(
+            0, llavesNecesarias.Length
+        );
+
+        llavesIncorrectas =
+            new bool[llavesNecesarias.Length];
+
         if (textoCofre != null)
             textoCofre.SetActive(false);
 
         if (botonAbrir != null)
             botonAbrir.SetActive(false);
 
-        if (barraProgreso != null)
-            barraProgreso.fillAmount = 0f;
+        foreach (Button boton in botonesLlaves)
+        {
+            if (boton != null)
+                boton.interactable = true;
+        }
+
+        ReiniciarProgreso();
     }
 
     bool TieneTodasLasLlaves()
@@ -65,8 +86,8 @@ public class AbrirCofre : MonoBehaviour
             posicionJugador, posicionCofre
         );
 
-        bool dentroZona = distancia <= radioZona;
-        bool puedeAbrir = dentroZona && TieneTodasLasLlaves();
+        puedeAbrir = distancia <= radioZona &&
+                     TieneTodasLasLlaves();
 
         if (textoCofre != null)
             textoCofre.SetActive(puedeAbrir);
@@ -76,8 +97,7 @@ public class AbrirCofre : MonoBehaviour
 
         if (!puedeAbrir)
         {
-            presionando = false;
-            ReiniciarProgreso();
+            SoltarBoton();
             return;
         }
 
@@ -85,47 +105,100 @@ public class AbrirCofre : MonoBehaviour
         {
             progreso += Time.deltaTime;
 
-            if (barraProgreso != null)
-                barraProgreso.fillAmount =
-                    Mathf.Clamp01(progreso / tiempoParaAbrir);
+            float cantidad = Mathf.Clamp01(
+                progreso / tiempoParaAbrir
+            );
+
+            if (llaveSeleccionada >= 0 &&
+                llaveSeleccionada < barrasProgreso.Length &&
+                barrasProgreso[llaveSeleccionada] != null)
+            {
+                barrasProgreso[llaveSeleccionada]
+                    .fillAmount = cantidad;
+            }
+            else if (barraProgreso != null)
+            {
+                barraProgreso.fillAmount = cantidad;
+            }
 
             if (progreso >= tiempoParaAbrir)
-            {
-                abierto = true;
-                presionando = false;
-
-                if (textoCofre != null)
-                    textoCofre.SetActive(false);
-
-                if (botonAbrir != null)
-                    botonAbrir.SetActive(false);
-
-                if (panelHUD != null)
-                    panelHUD.SetActive(false);
-
-                if (panelGanaste != null)
-                    panelGanaste.SetActive(true);
-
-                Time.timeScale = 0f;
-
-                Debug.Log("¡GANASTE!");
-            }
-        }
-        else
-        {
-            ReiniciarProgreso();
+                ComprobarLlave();
         }
     }
 
     public void PresionarBoton()
     {
+        PresionarLlave(0);
+    }
+
+    public void PresionarLlave(int indice)
+    {
+        if (!puedeAbrir || abierto || presionando)
+            return;
+
+        if (indice < 0 ||
+            indice >= llavesIncorrectas.Length)
+            return;
+
+        if (llavesIncorrectas[indice])
+            return;
+
+        ReiniciarProgreso();
+
+        llaveSeleccionada = indice;
         presionando = true;
     }
 
     public void SoltarBoton()
     {
         presionando = false;
+        llaveSeleccionada = -1;
         ReiniciarProgreso();
+    }
+
+    void ComprobarLlave()
+    {
+        if (llaveSeleccionada == llaveCorrecta)
+        {
+            Ganar();
+        }
+        else
+        {
+            llavesIncorrectas[llaveSeleccionada] = true;
+
+            if (llaveSeleccionada < botonesLlaves.Length &&
+                botonesLlaves[llaveSeleccionada] != null)
+            {
+                botonesLlaves[llaveSeleccionada]
+                    .interactable = false;
+            }
+
+            Debug.Log("Llave incorrecta");
+
+            SoltarBoton();
+        }
+    }
+
+    void Ganar()
+    {
+        abierto = true;
+        presionando = false;
+
+        if (textoCofre != null)
+            textoCofre.SetActive(false);
+
+        if (botonAbrir != null)
+            botonAbrir.SetActive(false);
+
+        if (panelHUD != null)
+            panelHUD.SetActive(false);
+
+        if (panelGanaste != null)
+            panelGanaste.SetActive(true);
+
+        Time.timeScale = 0f;
+
+        Debug.Log("GANASTE");
     }
 
     void ReiniciarProgreso()
@@ -134,5 +207,11 @@ public class AbrirCofre : MonoBehaviour
 
         if (barraProgreso != null)
             barraProgreso.fillAmount = 0f;
+
+        foreach (Image barra in barrasProgreso)
+        {
+            if (barra != null)
+                barra.fillAmount = 0f;
+        }
     }
 }
