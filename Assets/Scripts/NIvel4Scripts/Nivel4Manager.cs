@@ -13,6 +13,9 @@ public class Nivel4Manager : MonoBehaviour
     public GameObject panelVictoriaFinal;
     public GameObject panelDerrotaFinal;
 
+    [Header("Controles Móviles")]
+    public GameObject controlesTactiles;
+
     private bool combateTerminado = false;
 
     void Awake()
@@ -30,6 +33,7 @@ public class Nivel4Manager : MonoBehaviour
     void Start()
     {
         if (hudJefeFinal != null) hudJefeFinal.SetActive(true);
+        if (controlesTactiles != null) controlesTactiles.SetActive(true);
         if (panelVictoriaFinal != null) panelVictoriaFinal.SetActive(false);
         if (panelDerrotaFinal != null) panelDerrotaFinal.SetActive(false);
 
@@ -39,15 +43,34 @@ public class Nivel4Manager : MonoBehaviour
         }
     }
 
+    void Update()
+    {
+        // Detecta automáticamente cuando VidaTiburon activa el panel de derrota
+        if (!combateTerminado && panelDerrotaFinal != null && panelDerrotaFinal.activeSelf)
+        {
+            DerrotaCombateFinal();
+        }
+    }
+
     public void VictoriaCombateFinal()
     {
         if (combateTerminado) return;
         combateTerminado = true;
 
         if (hudJefeFinal != null) hudJefeFinal.SetActive(false);
+        if (controlesTactiles != null) controlesTactiles.SetActive(false);
         if (panelVictoriaFinal != null) panelVictoriaFinal.SetActive(true);
 
         Time.timeScale = 0f;
+    }
+
+    public void DerrotaCombateFinal()
+    {
+        if (combateTerminado) return;
+        combateTerminado = true;
+
+        if (hudJefeFinal != null) hudJefeFinal.SetActive(false);
+        if (controlesTactiles != null) controlesTactiles.SetActive(false);
     }
 
     public void ReintentarNivel4()

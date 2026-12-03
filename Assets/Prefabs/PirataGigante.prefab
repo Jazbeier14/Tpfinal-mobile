@@ -631,7 +631,7 @@ MonoBehaviour:
   radioAtaqueFuerte: 6
   danioAtaqueFuerte: 2
   duracionCansancio: 4.5
-  modeloRenderer: {fileID: 0}
+  modeloRenderer: {fileID: 1946118208157919418}
   colorNormal: {r: 1, g: 1, b: 1, a: 1}
   colorPreparando: {r: 1, g: 0, b: 0, a: 1}
   colorCansado: {r: 0, g: 1, b: 1, a: 1}

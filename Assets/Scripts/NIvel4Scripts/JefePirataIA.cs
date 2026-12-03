@@ -56,6 +56,7 @@ public class JefePirataIA : MonoBehaviour
         animator = GetComponentInChildren<Animator>();
 
         vidaActual = vidaMaxima;
+        proximoAtaqueNormal = Time.time + 1f;
         temporizadorAtaqueFuerte = intervaloAtaqueFuerte;
 
         GameObject objJugador = GameObject.FindGameObjectWithTag("Player");

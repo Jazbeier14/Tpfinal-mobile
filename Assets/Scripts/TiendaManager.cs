@@ -80,8 +80,8 @@ public class TiendaManager : MonoBehaviour
     {
         itemSeleccionado = TipoItem.Tiempo;
         MostrarDescripcion(
-            "POCIÓN DE TIEMPO",
-            "Agrega +10 segundos extra al temporizador del nivel.",
+            "POCIÓN DE RALENTIZACION",
+            "Reduce la velocidad del Pirata por 5 segundos.",
             precioTiempo
         );
     }
