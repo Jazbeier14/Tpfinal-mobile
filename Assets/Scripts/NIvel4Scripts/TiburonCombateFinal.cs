@@ -10,7 +10,6 @@ public class TiburonCombateFinal : MonoBehaviour
     public float multiplicadorTamano = 2f;
     public float duracionTransformacion = 5f;
     public float tiempoRecarga = 3f;
-    public float elevacionAlTransformar = 1.2f;
 
     [Header("Recoger y Lanzar Cajas")]
     public Transform puntoSujecionCaja;
@@ -27,13 +26,17 @@ public class TiburonCombateFinal : MonoBehaviour
     public bool EnRecarga { get; private set; }
 
     private Vector3 escalaOriginal;
-    private float alturaOriginal;
     private CajaLanzable cajaActual;
+    private CharacterController cc;
+
+    void Awake()
+    {
+        cc = GetComponent<CharacterController>();
+    }
 
     void Start()
     {
         escalaOriginal = transform.localScale;
-        alturaOriginal = transform.localPosition.y;
 
         if (objetivoJefe == null)
         {
@@ -44,8 +47,14 @@ public class TiburonCombateFinal : MonoBehaviour
         ActualizarUI();
     }
 
-   void Update()
+    void Update()
     {
+        // Mantiene al tiburón pegado al suelo para evitar que flote tras rozar obstáculos
+        if (cc != null && cc.enabled && !cc.isGrounded)
+        {
+            cc.Move(Vector3.down * 9.8f * Time.deltaTime);
+        }
+
         // Atajos compatibles con el nuevo Input System para probar en PC
         if (Keyboard.current != null)
         {
@@ -69,18 +78,8 @@ public class TiburonCombateFinal : MonoBehaviour
 
     IEnumerator RutinaTransformacion()
     {
-        CharacterController cc = GetComponent<CharacterController>();
-
         EsGigante = true;
-
-        // Desactivar brevemente el CharacterController para evitar que quede atrapado en el suelo
-        if (cc != null) cc.enabled = false;
-
         transform.localScale = escalaOriginal * multiplicadorTamano;
-        transform.position += Vector3.up * elevacionAlTransformar;
-
-        if (cc != null) cc.enabled = true;
-
         ActualizarUI();
 
         yield return new WaitForSeconds(duracionTransformacion);
@@ -91,15 +90,7 @@ public class TiburonCombateFinal : MonoBehaviour
             cajaActual = null;
         }
 
-        if (cc != null) cc.enabled = false;
-
         transform.localScale = escalaOriginal;
-        Vector3 pos = transform.localPosition;
-        pos.y = alturaOriginal;
-        transform.localPosition = pos;
-
-        if (cc != null) cc.enabled = true;
-
         EsGigante = false;
         EnRecarga = true;
         ActualizarUI();
