@@ -9,9 +9,23 @@ public class PortadaJuego : MonoBehaviour
     public GameObject botonEmpezar;
 
     public static bool saltarPortada = false;
+    public static bool volverAlMenu = false;
 
     void Start()
     {
+        if (volverAlMenu)
+        {
+            volverAlMenu = false;
+            saltarPortada = false;
+
+            panelPortada.SetActive(false);
+            botonEmpezar.SetActive(false);
+            panelMenu.SetActive(true);
+
+            Time.timeScale = 0f;
+            return;
+        }
+
         if (saltarPortada)
         {
             saltarPortada = false;

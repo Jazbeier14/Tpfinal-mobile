@@ -1,42 +1,66 @@
 
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 
 public class LlaveAleatoria : MonoBehaviour
 {
     public Transform[] puntosAparicion;
+    public float distanciaMinima = 2f;
 
-    private static HashSet<Vector3> puntosOcupados =
-        new HashSet<Vector3>();
+    private static List<Vector3> puntosOcupados =
+        new List<Vector3>();
+
+    private static Scene escenaActual;
 
     [RuntimeInitializeOnLoadMethod(
         RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Reiniciar()
     {
         puntosOcupados.Clear();
-    }
-
-    void Awake()
-    {
-        puntosOcupados.Clear();
+        escenaActual = default;
     }
 
     void Start()
     {
-        List<Transform> disponibles = new List<Transform>();
+        Scene escena = gameObject.scene;
+
+        if (escenaActual != escena)
+        {
+            puntosOcupados.Clear();
+            escenaActual = escena;
+        }
+
+        List<Transform> disponibles =
+            new List<Transform>();
 
         foreach (Transform punto in puntosAparicion)
         {
-            if (punto != null &&
-                !puntosOcupados.Contains(punto.position))
+            if (punto == null)
+                continue;
+
+            bool ocupado = false;
+
+            foreach (Vector3 posicion in puntosOcupados)
             {
-                disponibles.Add(punto);
+                if (Vector3.Distance(
+                    punto.position, posicion) < distanciaMinima)
+                {
+                    ocupado = true;
+                    break;
+                }
             }
+
+            if (!ocupado)
+                disponibles.Add(punto);
         }
 
         if (disponibles.Count == 0)
         {
-            Debug.LogWarning("No hay puntos disponibles");
+            Debug.LogError(
+                "No hay puntos libres para " + gameObject.name
+            );
+
             return;
         }
 
@@ -45,5 +69,8 @@ public class LlaveAleatoria : MonoBehaviour
         transform.position = disponibles[numero].position;
 
         puntosOcupados.Add(transform.position);
+
+        Debug.Log(gameObject.name +
+            " aparece en " + disponibles[numero].name);
     }
 }

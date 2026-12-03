@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 using TMPro;
@@ -21,6 +22,16 @@ public class TransformacionTiburon : MonoBehaviour
         escalaOriginal = transform.localScale;
         alturaOriginal = transform.localPosition.y;
         ActualizarUI();
+    }
+
+    void Update()
+    {
+#if UNITY_EDITOR
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            ActivarTransformacion();
+        }
+#endif
     }
 
     public void ActivarTransformacion()

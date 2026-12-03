@@ -1,5 +1,7 @@
+
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 public class AbrirCofre : MonoBehaviour
 {
@@ -20,7 +22,8 @@ public class AbrirCofre : MonoBehaviour
     public Image barraProgreso;
 
     [Header("Seleccion de llaves")]
-    public Button[] botonesLlaves;
+    public EventTrigger[] eventosLlaves;
+    public GameObject[] crucesLlaves;
     public Image[] barrasProgreso;
 
     private int llaveCorrecta;
@@ -41,16 +44,24 @@ public class AbrirCofre : MonoBehaviour
         llavesIncorrectas =
             new bool[llavesNecesarias.Length];
 
+        Debug.Log("Llave correcta: " + llaveCorrecta);
+
         if (textoCofre != null)
             textoCofre.SetActive(false);
 
         if (botonAbrir != null)
             botonAbrir.SetActive(false);
 
-        foreach (Button boton in botonesLlaves)
+        foreach (EventTrigger evento in eventosLlaves)
         {
-            if (boton != null)
-                boton.interactable = true;
+            if (evento != null)
+                evento.enabled = true;
+        }
+
+        foreach (GameObject cruz in crucesLlaves)
+        {
+            if (cruz != null)
+                cruz.SetActive(false);
         }
 
         ReiniciarProgreso();
@@ -147,6 +158,8 @@ public class AbrirCofre : MonoBehaviour
 
         llaveSeleccionada = indice;
         presionando = true;
+
+        Debug.Log("Llave seleccionada: " + indice);
     }
 
     public void SoltarBoton()
@@ -164,13 +177,20 @@ public class AbrirCofre : MonoBehaviour
         }
         else
         {
-            llavesIncorrectas[llaveSeleccionada] = true;
+            int indice = llaveSeleccionada;
 
-            if (llaveSeleccionada < botonesLlaves.Length &&
-                botonesLlaves[llaveSeleccionada] != null)
+            llavesIncorrectas[indice] = true;
+
+            if (indice < eventosLlaves.Length &&
+                eventosLlaves[indice] != null)
             {
-                botonesLlaves[llaveSeleccionada]
-                    .interactable = false;
+                eventosLlaves[indice].enabled = false;
+            }
+
+            if (indice < crucesLlaves.Length &&
+                crucesLlaves[indice] != null)
+            {
+                crucesLlaves[indice].SetActive(true);
             }
 
             Debug.Log("Llave incorrecta");

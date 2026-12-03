@@ -20,6 +20,10 @@ public class MenuJuego : MonoBehaviour
         if (reiniciarDirectamente)
         {
             reiniciarDirectamente = false;
+
+            if (inicioNivel != null)
+                inicioNivel.inicioAutomatico = false;
+
             IniciarPartida();
         }
     }
@@ -30,6 +34,7 @@ public class MenuJuego : MonoBehaviour
 
         reiniciarDirectamente = true;
         PortadaJuego.saltarPortada = true;
+        PortadaJuego.volverAlMenu = false;
 
         SceneManager.LoadScene(
             SceneManager.GetActiveScene().buildIndex
@@ -39,13 +44,13 @@ public class MenuJuego : MonoBehaviour
     public void IrAlMenu()
     {
         reiniciarDirectamente = false;
+
         PortadaJuego.saltarPortada = false;
+        PortadaJuego.volverAlMenu = true;
 
         Time.timeScale = 1f;
 
-        SceneManager.LoadScene(
-            SceneManager.GetActiveScene().buildIndex
-        );
+        SceneManager.LoadScene(0);
     }
 
     public void Jugar()
