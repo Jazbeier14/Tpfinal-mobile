@@ -85,6 +85,6 @@ public class Nivel4Manager : MonoBehaviour
         if (GameManager.Instance != null)
             GameManager.Instance.ReiniciarDatosPartida();
 
-        SceneManager.LoadScene("Nivel1");
+        SceneManager.LoadScene("MenuPrincipal");
     }
 }

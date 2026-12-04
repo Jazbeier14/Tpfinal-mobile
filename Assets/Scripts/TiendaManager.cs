@@ -164,7 +164,7 @@ public class TiendaManager : MonoBehaviour
 
         string destino = GameManager.Instance != null
             ? GameManager.Instance.siguienteNivel
-            : "Nivel1";
+            : "MenuPrincipal";
 
         SceneManager.LoadScene(destino);
     }

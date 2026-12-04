@@ -1,7 +1,7 @@
-
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 
 public class AbrirCofre : MonoBehaviour
 {
@@ -37,12 +37,10 @@ public class AbrirCofre : MonoBehaviour
 
     void Start()
     {
-        llaveCorrecta = Random.Range(
-            0, llavesNecesarias.Length
-        );
+        int cantidadLlaves = llavesNecesarias != null ? llavesNecesarias.Length : 0;
 
-        llavesIncorrectas =
-            new bool[llavesNecesarias.Length];
+        llaveCorrecta = cantidadLlaves > 0 ? Random.Range(0, cantidadLlaves) : 0;
+        llavesIncorrectas = new bool[cantidadLlaves];
 
         Debug.Log("Llave correcta: " + llaveCorrecta);
 
@@ -52,16 +50,22 @@ public class AbrirCofre : MonoBehaviour
         if (botonAbrir != null)
             botonAbrir.SetActive(false);
 
-        foreach (EventTrigger evento in eventosLlaves)
+        if (eventosLlaves != null)
         {
-            if (evento != null)
-                evento.enabled = true;
+            foreach (EventTrigger evento in eventosLlaves)
+            {
+                if (evento != null)
+                    evento.enabled = true;
+            }
         }
 
-        foreach (GameObject cruz in crucesLlaves)
+        if (crucesLlaves != null)
         {
-            if (cruz != null)
-                cruz.SetActive(false);
+            foreach (GameObject cruz in crucesLlaves)
+            {
+                if (cruz != null)
+                    cruz.SetActive(false);
+            }
         }
 
         ReiniciarProgreso();
@@ -69,8 +73,7 @@ public class AbrirCofre : MonoBehaviour
 
     bool TieneTodasLasLlaves()
     {
-        if (llavesNecesarias == null ||
-            llavesNecesarias.Length == 0)
+        if (llavesNecesarias == null || llavesNecesarias.Length == 0)
             return false;
 
         foreach (RecogerLlave llave in llavesNecesarias)
@@ -120,7 +123,8 @@ public class AbrirCofre : MonoBehaviour
                 progreso / tiempoParaAbrir
             );
 
-            if (llaveSeleccionada >= 0 &&
+            if (barrasProgreso != null &&
+                llaveSeleccionada >= 0 &&
                 llaveSeleccionada < barrasProgreso.Length &&
                 barrasProgreso[llaveSeleccionada] != null)
             {
@@ -147,7 +151,8 @@ public class AbrirCofre : MonoBehaviour
         if (!puedeAbrir || abierto || presionando)
             return;
 
-        if (indice < 0 ||
+        if (llavesIncorrectas == null ||
+            indice < 0 ||
             indice >= llavesIncorrectas.Length)
             return;
 
@@ -179,15 +184,24 @@ public class AbrirCofre : MonoBehaviour
         {
             int indice = llaveSeleccionada;
 
-            llavesIncorrectas[indice] = true;
+            if (llavesIncorrectas != null &&
+                indice >= 0 &&
+                indice < llavesIncorrectas.Length)
+            {
+                llavesIncorrectas[indice] = true;
+            }
 
-            if (indice < eventosLlaves.Length &&
+            if (eventosLlaves != null &&
+                indice >= 0 &&
+                indice < eventosLlaves.Length &&
                 eventosLlaves[indice] != null)
             {
                 eventosLlaves[indice].enabled = false;
             }
 
-            if (indice < crucesLlaves.Length &&
+            if (crucesLlaves != null &&
+                indice >= 0 &&
+                indice < crucesLlaves.Length &&
                 crucesLlaves[indice] != null)
             {
                 crucesLlaves[indice].SetActive(true);
@@ -216,6 +230,19 @@ public class AbrirCofre : MonoBehaviour
         if (panelGanaste != null)
             panelGanaste.SetActive(true);
 
+        string escenaActual = SceneManager.GetActiveScene().name;
+        int siguienteNivel = 2;
+
+        if (escenaActual.Contains("1")) siguienteNivel = 2;
+        else if (escenaActual.Contains("2")) siguienteNivel = 3;
+        else if (escenaActual.Contains("3")) siguienteNivel = 4;
+
+        if (PlayerPrefs.GetInt("NivelDesbloqueado", 1) < siguienteNivel)
+        {
+            PlayerPrefs.SetInt("NivelDesbloqueado", siguienteNivel);
+            PlayerPrefs.Save();
+        }
+
         Time.timeScale = 0f;
 
         Debug.Log("GANASTE");
@@ -228,10 +255,13 @@ public class AbrirCofre : MonoBehaviour
         if (barraProgreso != null)
             barraProgreso.fillAmount = 0f;
 
-        foreach (Image barra in barrasProgreso)
+        if (barrasProgreso != null)
         {
-            if (barra != null)
-                barra.fillAmount = 0f;
+            foreach (Image barra in barrasProgreso)
+            {
+                if (barra != null)
+                    barra.fillAmount = 0f;
+            }
         }
     }
 }
