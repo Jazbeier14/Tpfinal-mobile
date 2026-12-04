@@ -42,6 +42,8 @@ public class TiendaManager : MonoBehaviour
             panelDescripcion.SetActive(false);
 
         ActualizarMonedasUI();
+        if (panelDescripcion != null)
+        panelDescripcion.SetActive(false);
     }
 
     // --- Conectar estos 4 métodos a los 4 botones invisibles ---
@@ -105,7 +107,7 @@ public class TiendaManager : MonoBehaviour
                 {
                     GameManager.Instance.vidasActuales++;
                     MostrarFeedback("¡Compraste +1 Vida!");
-                    SeleccionarCorazon(); // Refrescar datos
+                   SeleccionarCorazon(); // Refrescar datos
                 }
                 else
                 {
@@ -158,16 +160,13 @@ public class TiendaManager : MonoBehaviour
 
     // --- Conectar al botón invisible de la flecha arriba a la izquierda ---
 
-    public void ContinuarSiguienteNivel()
+    
+      public void ContinuarSiguienteNivel()
     {
         Time.timeScale = 1f;
-
-        string destino = GameManager.Instance != null
-            ? GameManager.Instance.siguienteNivel
-            : "MenuPrincipal";
-
-        SceneManager.LoadScene(destino);
+        SceneManager.LoadScene("MenuPrincipal");
     }
+        
 
     private void MostrarDescripcion(string titulo, string descripcion, int precio)
     {

@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -18,8 +19,8 @@ public class MenuPrincipalManager : MonoBehaviour
 
     public void ActualizarEstadoNiveles()
     {
-        // Por defecto arranca solo el Nivel 1 habilitado
-        int nivelMaximoHabilitado = PlayerPrefs.GetInt("NivelDesbloqueado", 1);
+        int nivelMaximoHabilitado =
+            PlayerPrefs.GetInt("NivelDesbloqueado", 1);
 
         for (int i = 0; i < botonesNiveles.Length; i++)
         {
@@ -34,6 +35,12 @@ public class MenuPrincipalManager : MonoBehaviour
     public void CargarNivel(string nombreEscena)
     {
         Time.timeScale = 1f;
+
+        if (nombreEscena == "SampleScene")
+        {
+            MenuJuego.PrepararInicioDirecto();
+        }
+
         SceneManager.LoadScene(nombreEscena);
     }
 

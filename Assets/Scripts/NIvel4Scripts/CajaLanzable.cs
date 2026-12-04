@@ -24,7 +24,10 @@ public class CajaLanzable : MonoBehaviour
         posicionInicial = transform.position;
         rotacionInicial = transform.rotation;
         colliders = GetComponentsInChildren<Collider>();
-        renderers = GetComponentsInChildren<Renderer>();
+        renderers = System.Array.FindAll(
+        GetComponentsInChildren<Renderer>(),
+        r => r.enabled
+    );
     }
 
     void Update()

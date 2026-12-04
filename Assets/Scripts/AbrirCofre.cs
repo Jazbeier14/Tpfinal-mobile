@@ -1,7 +1,9 @@
+
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
+using TMPro;
 
 public class AbrirCofre : MonoBehaviour
 {
@@ -20,6 +22,10 @@ public class AbrirCofre : MonoBehaviour
     public GameObject panelHUD;
     public GameObject botonAbrir;
     public Image barraProgreso;
+
+    [Header("Monedas")]
+    public int recompensaMonedas = 100;
+    public TMP_Text textoMonedas;
 
     [Header("Seleccion de llaves")]
     public EventTrigger[] eventosLlaves;
@@ -215,8 +221,24 @@ public class AbrirCofre : MonoBehaviour
 
     void Ganar()
     {
+        if (abierto)
+            return;
+
         abierto = true;
         presionando = false;
+
+        // Sumar y guardar monedas
+        if (GameManager.Instance != null)
+        {
+        GameManager.Instance.AgregarMonedas(recompensaMonedas);
+
+        if (textoMonedas != null)
+            textoMonedas.text = recompensaMonedas.ToString();
+        }
+        else
+        {
+        Debug.LogError("No se encontro el GameManager");
+        }
 
         if (textoCofre != null)
             textoCofre.SetActive(false);
@@ -246,6 +268,12 @@ public class AbrirCofre : MonoBehaviour
         Time.timeScale = 0f;
 
         Debug.Log("GANASTE");
+    }
+
+    public void VolverAlMapa()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MenuPrincipal");
     }
 
     void ReiniciarProgreso()

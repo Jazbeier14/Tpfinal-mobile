@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
@@ -23,6 +24,13 @@ public class JefePirataIA : MonoBehaviour
     public Slider barraVidaJefe;
     public TMP_Text textoEstadoJefe;
 
+    [Header("Imagenes de Estados")]
+    public Image imagenEstadoJefe;
+    public Sprite imagenPirataGigante;
+    public Sprite imagenAtaqueFuerte;
+    public Sprite imagenCansado;
+    public Sprite imagenDerrotado;
+
     [Header("Ataque Normal con Espada")]
     public float distanciaAtaqueNormal = 4.2f;
     public float tiempoEntreAtaquesNormales = 2f;
@@ -40,7 +48,8 @@ public class JefePirataIA : MonoBehaviour
     public Color colorPreparando = Color.red;
     public Color colorCansado = Color.cyan;
 
-    public EstadoJefe EstadoActual { get; private set; } = EstadoJefe.Persiguiendo;
+    public EstadoJefe EstadoActual { get; private set; } 
+        = EstadoJefe.Persiguiendo;
 
     private NavMeshAgent agente;
     private Animator animator;
@@ -59,7 +68,9 @@ public class JefePirataIA : MonoBehaviour
         proximoAtaqueNormal = Time.time + 1f;
         temporizadorAtaqueFuerte = intervaloAtaqueFuerte;
 
-        GameObject objJugador = GameObject.FindGameObjectWithTag("Player");
+        GameObject objJugador = 
+            GameObject.FindGameObjectWithTag("Player");
+
         if (objJugador != null)
         {
             jugador = objJugador.transform;
@@ -71,7 +82,8 @@ public class JefePirataIA : MonoBehaviour
 
     void Update()
     {
-        if (EstadoActual == EstadoJefe.Derrotado || jugador == null || !agente.isOnNavMesh)
+        if (EstadoActual == EstadoJefe.Derrotado 
+            || jugador == null || !agente.isOnNavMesh)
             return;
 
         if (EstadoActual != EstadoJefe.Persiguiendo)
@@ -80,16 +92,20 @@ public class JefePirataIA : MonoBehaviour
         agente.isStopped = false;
         agente.SetDestination(jugador.position);
 
-        float distancia = Vector3.Distance(transform.position, jugador.position);
+        float distancia = Vector3.Distance(
+            transform.position, jugador.position);
 
         temporizadorAtaqueFuerte -= Time.deltaTime;
-        if (temporizadorAtaqueFuerte <= 0f && distancia <= radioAtaqueFuerte)
+
+        if (temporizadorAtaqueFuerte <= 0f 
+            && distancia <= radioAtaqueFuerte)
         {
             StartCoroutine(RutinaAtaqueFuerte());
             return;
         }
 
-        if (distancia <= distanciaAtaqueNormal && Time.time >= proximoAtaqueNormal)
+        if (distancia <= distanciaAtaqueNormal 
+            && Time.time >= proximoAtaqueNormal)
         {
             MirarAlJugador();
 
@@ -99,7 +115,8 @@ public class JefePirataIA : MonoBehaviour
             if (vidaJugador != null)
                 vidaJugador.RecibirDanio(1);
 
-            proximoAtaqueNormal = Time.time + tiempoEntreAtaquesNormales;
+            proximoAtaqueNormal = 
+                Time.time + tiempoEntreAtaquesNormales;
         }
     }
 
@@ -107,6 +124,7 @@ public class JefePirataIA : MonoBehaviour
     {
         EstadoActual = EstadoJefe.PreparandoAtaqueFuerte;
         agente.isStopped = true;
+
         MirarAlJugador();
         CambiarColor(colorPreparando);
         ActualizarUI();
@@ -116,13 +134,16 @@ public class JefePirataIA : MonoBehaviour
         if (animator != null)
             animator.SetTrigger("Ataque");
 
-        float distancia = Vector3.Distance(transform.position, jugador.position);
+        float distancia = Vector3.Distance(
+            transform.position, jugador.position);
+
         if (distancia <= radioAtaqueFuerte && vidaJugador != null)
         {
             vidaJugador.RecibirDanio(danioAtaqueFuerte);
         }
 
         EstadoActual = EstadoJefe.Cansado;
+
         CambiarColor(colorCansado);
         ActualizarUI();
 
@@ -132,6 +153,7 @@ public class JefePirataIA : MonoBehaviour
         {
             EstadoActual = EstadoJefe.Persiguiendo;
             temporizadorAtaqueFuerte = intervaloAtaqueFuerte;
+
             CambiarColor(colorNormal);
             ActualizarUI();
         }
@@ -142,7 +164,6 @@ public class JefePirataIA : MonoBehaviour
         if (EstadoActual == EstadoJefe.Derrotado)
             return;
 
-        // Solo recibe daño durante el estado de cansancio
         if (EstadoActual != EstadoJefe.Cansado)
             return;
 
@@ -153,7 +174,9 @@ public class JefePirataIA : MonoBehaviour
         {
             EstadoActual = EstadoJefe.Derrotado;
             agente.isStopped = true;
+
             CambiarColor(colorNormal);
+            ActualizarUI();
 
             if (Nivel4Manager.Instance != null)
                 Nivel4Manager.Instance.VictoriaCombateFinal();
@@ -164,6 +187,7 @@ public class JefePirataIA : MonoBehaviour
     {
         Vector3 direccion = jugador.position - transform.position;
         direccion.y = 0f;
+
         if (direccion.sqrMagnitude > 0.01f)
             transform.rotation = Quaternion.LookRotation(direccion);
     }
@@ -182,23 +206,36 @@ public class JefePirataIA : MonoBehaviour
             barraVidaJefe.value = vidaActual;
         }
 
-        if (textoEstadoJefe != null)
+        Sprite imagenActual = null;
+        string textoActual = "";
+
+        switch (EstadoActual)
         {
-            switch (EstadoActual)
-            {
-                case EstadoJefe.Persiguiendo:
-                    textoEstadoJefe.text = "PIRATA GIGANTE";
-                    break;
-                case EstadoJefe.PreparandoAtaqueFuerte:
-                    textoEstadoJefe.text = "¡ATAQUE FUERTE!";
-                    break;
-                case EstadoJefe.Cansado:
-                    textoEstadoJefe.text = "¡CANSADO! ¡LÁNZALE CAJAS!";
-                    break;
-                case EstadoJefe.Derrotado:
-                    textoEstadoJefe.text = "DERROTADO";
-                    break;
-            }
+            case EstadoJefe.Persiguiendo:
+                imagenActual = imagenPirataGigante;
+                textoActual = "PIRATA GIGANTE";
+                break;
+
+            case EstadoJefe.PreparandoAtaqueFuerte:
+                imagenActual = imagenAtaqueFuerte;
+                textoActual = "ATAQUE FUERTE";
+                break;
+
+            case EstadoJefe.Cansado:
+                imagenActual = imagenCansado;
+                textoActual = "CANSADO, ARROJALE BOMBAS";
+                break;
+
+            case EstadoJefe.Derrotado:
+                imagenActual = imagenDerrotado;
+                textoActual = "DERROTADO";
+                break;
         }
+
+        if (imagenEstadoJefe != null && imagenActual != null)
+            imagenEstadoJefe.sprite = imagenActual;
+
+        if (textoEstadoJefe != null)
+            textoEstadoJefe.text = textoActual;
     }
 }

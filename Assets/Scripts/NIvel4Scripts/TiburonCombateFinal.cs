@@ -1,3 +1,4 @@
+
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -22,6 +23,11 @@ public class TiburonCombateFinal : MonoBehaviour
     public Button botonCaja;
     public TMP_Text textoBotonCaja;
 
+    [Header("Imagenes del boton caja")]
+    public Image imagenBotonCaja;
+    public Sprite imagenRecogerCaja;
+    public Sprite imagenLanzarCaja;
+
     public bool EsGigante { get; private set; }
     public bool EnRecarga { get; private set; }
 
@@ -41,7 +47,8 @@ public class TiburonCombateFinal : MonoBehaviour
         if (objetivoJefe == null)
         {
             JefePirataIA jefe = FindAnyObjectByType<JefePirataIA>();
-            if (jefe != null) objetivoJefe = jefe.transform;
+            if (jefe != null)
+                objetivoJefe = jefe.transform;
         }
 
         ActualizarUI();
@@ -49,13 +56,13 @@ public class TiburonCombateFinal : MonoBehaviour
 
     void Update()
     {
-        // Mantiene al tiburón pegado al suelo para evitar que flote tras rozar obstáculos
+        // Mantiene al tiburon pegado al suelo
         if (cc != null && cc.enabled && !cc.isGrounded)
         {
             cc.Move(Vector3.down * 9.8f * Time.deltaTime);
         }
 
-        // Atajos compatibles con el nuevo Input System para probar en PC
+        // Controles para probar en PC
         if (Keyboard.current != null)
         {
             if (Keyboard.current.eKey.wasPressedThisFrame)
@@ -80,6 +87,7 @@ public class TiburonCombateFinal : MonoBehaviour
     {
         EsGigante = true;
         transform.localScale = escalaOriginal * multiplicadorTamano;
+
         ActualizarUI();
 
         yield return new WaitForSeconds(duracionTransformacion);
@@ -93,11 +101,13 @@ public class TiburonCombateFinal : MonoBehaviour
         transform.localScale = escalaOriginal;
         EsGigante = false;
         EnRecarga = true;
+
         ActualizarUI();
 
         yield return new WaitForSeconds(tiempoRecarga);
 
         EnRecarga = false;
+
         ActualizarUI();
     }
 
@@ -110,20 +120,31 @@ public class TiburonCombateFinal : MonoBehaviour
             IntentarRecogerCajaCercana();
         else
             LanzarCajaAlJefe();
+
+        ActualizarUI();
     }
 
     private void IntentarRecogerCajaCercana()
     {
-        Collider[] cercanos = Physics.OverlapSphere(transform.position, radioRecogerCaja);
+        Collider[] cercanos = Physics.OverlapSphere(
+            transform.position, radioRecogerCaja
+        );
+
         CajaLanzable mejorCaja = null;
         float menorDistancia = Mathf.Infinity;
 
         foreach (Collider col in cercanos)
         {
-            CajaLanzable caja = col.GetComponentInParent<CajaLanzable>();
+            CajaLanzable caja =
+                col.GetComponentInParent<CajaLanzable>();
+
             if (caja != null && caja.EstaDisponible)
             {
-                float d = Vector3.Distance(transform.position, caja.transform.position);
+                float d = Vector3.Distance(
+                    transform.position,
+                    caja.transform.position
+                );
+
                 if (d < menorDistancia)
                 {
                     menorDistancia = d;
@@ -135,7 +156,11 @@ public class TiburonCombateFinal : MonoBehaviour
         if (mejorCaja != null)
         {
             cajaActual = mejorCaja;
-            Transform soporte = puntoSujecionCaja != null ? puntoSujecionCaja : transform;
+
+            Transform soporte = puntoSujecionCaja != null
+                ? puntoSujecionCaja
+                : transform;
+
             cajaActual.Recoger(soporte);
         }
     }
@@ -147,6 +172,7 @@ public class TiburonCombateFinal : MonoBehaviour
 
         Vector3 dir = objetivoJefe.position - transform.position;
         dir.y = 0f;
+
         if (dir.sqrMagnitude > 0.01f)
             transform.rotation = Quaternion.LookRotation(dir);
 
@@ -161,9 +187,12 @@ public class TiburonCombateFinal : MonoBehaviour
 
         if (textoEstadoTransformacion != null)
         {
-            if (EsGigante) textoEstadoTransformacion.text = "GIGANTE";
-            else if (EnRecarga) textoEstadoTransformacion.text = "RECARGANDO...";
-            else textoEstadoTransformacion.text = "TRANSFORMAR";
+            if (EsGigante)
+                textoEstadoTransformacion.text = "GIGANTE";
+            else if (EnRecarga)
+                textoEstadoTransformacion.text = "RECARGANDO...";
+            else
+                textoEstadoTransformacion.text = "TRANSFORMAR";
         }
 
         if (botonCaja != null)
@@ -171,9 +200,23 @@ public class TiburonCombateFinal : MonoBehaviour
 
         if (textoBotonCaja != null)
         {
-            if (!EsGigante) textoBotonCaja.text = "SOLO GIGANTE";
-            else if (cajaActual == null) textoBotonCaja.text = "RECOGER CAJA";
-            else textoBotonCaja.text = "LANZAR CAJA";
+            if (!EsGigante)
+                textoBotonCaja.text = "SOLO GIGANTE";
+            else if (cajaActual == null)
+                textoBotonCaja.text = "RECOGER CAJA";
+            else
+                textoBotonCaja.text = "LANZAR CAJA";
+        }
+
+        // Cambio automatico de imagen
+        if (imagenBotonCaja != null)
+        {
+            Sprite imagenActual = cajaActual == null
+                ? imagenRecogerCaja
+                : imagenLanzarCaja;
+
+            if (imagenActual != null)
+                imagenBotonCaja.sprite = imagenActual;
         }
     }
 }

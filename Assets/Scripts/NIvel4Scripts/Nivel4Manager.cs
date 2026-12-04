@@ -1,3 +1,5 @@
+
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -8,13 +10,17 @@ public class Nivel4Manager : MonoBehaviour
     [Header("Referencias del Jugador")]
     public VidaTiburon vidaTiburon;
 
-    [Header("Paneles Prefab (Provisionales o de compañera)")]
+    [Header("Paneles")]
     public GameObject hudJefeFinal;
     public GameObject panelVictoriaFinal;
     public GameObject panelDerrotaFinal;
 
     [Header("Controles Móviles")]
     public GameObject controlesTactiles;
+
+    [Header("Inicio del Nivel")]
+    public GameObject panelInicioNivel;
+    public float duracionPanelInicio = 5f;
 
     private bool combateTerminado = false;
 
@@ -23,7 +29,6 @@ public class Nivel4Manager : MonoBehaviour
         Instance = this;
         Time.timeScale = 1f;
 
-        // Cargar las vidas acumuladas antes de que VidaTiburon.Start() dibuje los corazones
         if (GameManager.Instance != null && vidaTiburon != null)
         {
             vidaTiburon.vidas = GameManager.Instance.vidasActuales;
@@ -32,21 +37,58 @@ public class Nivel4Manager : MonoBehaviour
 
     void Start()
     {
-        if (hudJefeFinal != null) hudJefeFinal.SetActive(true);
-        if (controlesTactiles != null) controlesTactiles.SetActive(true);
-        if (panelVictoriaFinal != null) panelVictoriaFinal.SetActive(false);
-        if (panelDerrotaFinal != null) panelDerrotaFinal.SetActive(false);
+        if (hudJefeFinal != null)
+            hudJefeFinal.SetActive(true);
+
+        if (controlesTactiles != null)
+            controlesTactiles.SetActive(true);
+
+        if (panelVictoriaFinal != null)
+            panelVictoriaFinal.SetActive(false);
+
+        if (panelDerrotaFinal != null)
+            panelDerrotaFinal.SetActive(false);
 
         if (vidaTiburon != null && panelDerrotaFinal != null)
         {
             vidaTiburon.panelPerdiste = panelDerrotaFinal;
         }
+
+        StartCoroutine(MostrarPanelInicio());
+    }
+
+    IEnumerator MostrarPanelInicio()
+    {
+        if (panelInicioNivel == null)
+            yield break;
+
+        Time.timeScale = 0f;
+
+        panelInicioNivel.SetActive(true);
+
+        if (hudJefeFinal != null)
+            hudJefeFinal.SetActive(false);
+
+        if (controlesTactiles != null)
+            controlesTactiles.SetActive(false);
+
+        yield return new WaitForSecondsRealtime(duracionPanelInicio);
+
+        panelInicioNivel.SetActive(false);
+
+        if (hudJefeFinal != null)
+            hudJefeFinal.SetActive(true);
+
+        if (controlesTactiles != null)
+            controlesTactiles.SetActive(true);
+
+        Time.timeScale = 1f;
     }
 
     void Update()
     {
-        // Detecta automáticamente cuando VidaTiburon activa el panel de derrota
-        if (!combateTerminado && panelDerrotaFinal != null && panelDerrotaFinal.activeSelf)
+        if (!combateTerminado && panelDerrotaFinal != null
+            && panelDerrotaFinal.activeSelf)
         {
             DerrotaCombateFinal();
         }
@@ -55,11 +97,17 @@ public class Nivel4Manager : MonoBehaviour
     public void VictoriaCombateFinal()
     {
         if (combateTerminado) return;
+
         combateTerminado = true;
 
-        if (hudJefeFinal != null) hudJefeFinal.SetActive(false);
-        if (controlesTactiles != null) controlesTactiles.SetActive(false);
-        if (panelVictoriaFinal != null) panelVictoriaFinal.SetActive(true);
+        if (hudJefeFinal != null)
+            hudJefeFinal.SetActive(false);
+
+        if (controlesTactiles != null)
+            controlesTactiles.SetActive(false);
+
+        if (panelVictoriaFinal != null)
+            panelVictoriaFinal.SetActive(true);
 
         Time.timeScale = 0f;
     }
@@ -67,10 +115,14 @@ public class Nivel4Manager : MonoBehaviour
     public void DerrotaCombateFinal()
     {
         if (combateTerminado) return;
+
         combateTerminado = true;
 
-        if (hudJefeFinal != null) hudJefeFinal.SetActive(false);
-        if (controlesTactiles != null) controlesTactiles.SetActive(false);
+        if (hudJefeFinal != null)
+            hudJefeFinal.SetActive(false);
+
+        if (controlesTactiles != null)
+            controlesTactiles.SetActive(false);
     }
 
     public void ReintentarNivel4()
@@ -82,6 +134,7 @@ public class Nivel4Manager : MonoBehaviour
     public void VolverAlInicio()
     {
         Time.timeScale = 1f;
+
         if (GameManager.Instance != null)
             GameManager.Instance.ReiniciarDatosPartida();
 

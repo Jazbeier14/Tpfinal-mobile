@@ -15,6 +15,13 @@ public class MenuJuego : MonoBehaviour
 
     private static bool reiniciarDirectamente = false;
 
+    public static void PrepararInicioDirecto()
+    {
+        reiniciarDirectamente = true;
+        PortadaJuego.saltarPortada = true;
+        PortadaJuego.volverAlMenu = false;
+    }
+
     void Awake()
     {
         if (reiniciarDirectamente)
@@ -32,9 +39,7 @@ public class MenuJuego : MonoBehaviour
     {
         Time.timeScale = 1f;
 
-        reiniciarDirectamente = true;
-        PortadaJuego.saltarPortada = true;
-        PortadaJuego.volverAlMenu = false;
+        PrepararInicioDirecto();
 
         SceneManager.LoadScene(
             SceneManager.GetActiveScene().buildIndex
@@ -55,7 +60,8 @@ public class MenuJuego : MonoBehaviour
 
     public void Jugar()
     {
-        IniciarPartida();
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MenuPrincipal");
     }
 
     private void IniciarPartida()
